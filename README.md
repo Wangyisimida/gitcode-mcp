@@ -1,5 +1,11 @@
 # GitCode MCP Server
 
+> **LLM Install Prompt** — paste this into Claude Code, Gemini CLI, Codex, or OpenCode:
+>
+> ```
+> Clone https://github.com/ZoroPoskai/gitcode-mcp-server.git, create a Python venv inside it, pip install -r requirements.txt, then add it to my MCP config with command pointing to .venv/bin/python and args pointing to server.py. Set env GITCODE_TOKEN to <my-token> and GITCODE_TOOLSETS to core.
+> ```
+
 MCP server for the [GitCode](https://gitcode.com) API, enabling Claude and other AI assistants to interact with GitCode repositories, issues, pull requests, and more.
 
 ## Features
