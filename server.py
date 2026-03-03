@@ -604,20 +604,21 @@ async def gitcode_create_issue(
 @_tool
 async def gitcode_update_issue(
     owner: str,
+    repo: str,
     number: int,
     *,
     title: Optional[str] = None,
     body: Optional[str] = None,
-    state: Optional[str] = None,
+    state_event: Optional[str] = None,
     assignee: Optional[str] = None,
     milestone: Optional[int] = None,
     labels: Optional[str] = None,
 ) -> dict | list | str:
-    """Update an issue."""
-    json_body = {}
+    """Update an issue. Use state_event='close' or 'reopen' to change state."""
+    json_body: dict = {"repo": repo}
     if title is not None: json_body["title"] = title
     if body is not None: json_body["body"] = body
-    if state is not None: json_body["state"] = state
+    if state_event is not None: json_body["state_event"] = state_event
     if assignee is not None: json_body["assignee"] = assignee
     if milestone is not None: json_body["milestone"] = milestone
     if labels is not None: json_body["labels"] = labels
@@ -1961,7 +1962,7 @@ async def gitcode_delete_ssh_key(id: int) -> dict | list | str:
 @_tool
 async def gitcode_list_emails() -> dict | list | str:
     """List email addresses for the authenticated user."""
-    return await _request("GET", "/emails")
+    return await _request("GET", "/user/emails")
 
 
 # ── Search ──
