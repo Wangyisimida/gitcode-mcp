@@ -23,7 +23,7 @@ MCP server for the [GitCode](https://gitcode.com) API, enabling Claude and other
 ### Prerequisites
 
 - Python 3.10+
-- GitCode personal access token ([get one here](https://gitcode.com/profile/token))
+- GitCode personal access token ([get one here](https://gitcode.com/setting/token-classic))
 
 ### Install
 
