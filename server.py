@@ -40,6 +40,49 @@ async def _request(
             return await resp.text()
 
 
+async def _paginated_request(
+    method: str,
+    path: str,
+    params: Optional[dict] = None,
+    json_body: Optional[dict | list] = None,
+    default_pages: int = 5,
+    per_page: int = 20,
+) -> dict | list | str:
+    """Authenticated paginated request to GitCode API. Fetches multiple pages by default."""
+    if path.startswith("/api/"):
+        url = f"https://api.gitcode.com{path}"
+    else:
+        url = f"https://api.gitcode.com/api/v5{path}"
+    headers = {"Authorization": f"Bearer {TOKEN}", "Content-Type": "application/json"}
+
+    all_results = []
+    base_params = params.copy() if params else {}
+    base_params["per_page"] = per_page
+
+    async with aiohttp.ClientSession() as session:
+        for page in range(1, default_pages + 1):
+            page_params = base_params.copy()
+            page_params["page"] = page
+
+            async with session.request(
+                method, url, headers=headers, params=page_params, json=json_body
+            ) as resp:
+                if resp.status >= 400:
+                    return f"Error {resp.status}: {await resp.text()}"
+                if "json" in (resp.content_type or ""):
+                    result = await resp.json()
+                else:
+                    result = await resp.text()
+
+            # Stop if no more results or result is not a list
+            if not isinstance(result, list) or len(result) == 0:
+                break
+
+            all_results.extend(result)
+
+        return {"result": all_results} if all_results else {"result": []}
+
+
 # ── Repositories ──
 
 @_tool
@@ -841,8 +884,9 @@ async def gitcode_list_pulls(
     labels: Optional[str] = None,
     page: Optional[int] = None,
     per_page: Optional[int] = None,
+    pages: Optional[int] = None,
 ) -> dict | list | str:
-    """List pull requests for a repository."""
+    """List pull requests for a repository. Default fetches 5 pages (100 PRs) for comprehensive results."""
     params = {}
     if state is not None: params["state"] = state
     if head is not None: params["head"] = head
@@ -853,7 +897,17 @@ async def gitcode_list_pulls(
     if labels is not None: params["labels"] = labels
     if page is not None: params["page"] = page
     if per_page is not None: params["per_page"] = per_page
-    return await _request("GET", f"/repos/{owner}/{repo}/pulls", params=params)
+
+    # Use paginated request if no specific page is requested
+    if page is None:
+        default_pages = pages if pages is not None else 5
+        page_size = per_page if per_page is not None else 20
+        return await _paginated_request(
+            "GET", f"/repos/{owner}/{repo}/pulls", params=params,
+            default_pages=default_pages, per_page=page_size
+        )
+    else:
+        return await _request("GET", f"/repos/{owner}/{repo}/pulls", params=params)
 
 
 @_tool
