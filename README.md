@@ -3,7 +3,7 @@
 > **LLM Install Prompt** — paste this into Claude Code, Gemini CLI, Codex, or OpenCode:
 >
 > ```
-> Clone https://github.com/ZoroPoskai/gitcode-mcp-server.git, create a Python venv inside it, pip install -r requirements.txt, then add it to my MCP config with command pointing to .venv/bin/python and args pointing to server.py. Set env GITCODE_TOKEN to <my-token> and GITCODE_TOOLSETS to core.
+> Clone https://gitcode.com/hello_simida/gitcode-mcp.git, create a Python venv inside it, pip install -r requirements.txt, then add it to my MCP config with command pointing to .venv/bin/python and args pointing to server.py. Set env GITCODE_TOKEN to <my-token> and GITCODE_TOOLSETS to core, then install the skill cann-community-helper for me.
 > ```
 
 MCP server for the [GitCode](https://gitcode.com) API, enabling Claude and other AI assistants to interact with GitCode repositories, issues, pull requests, and more.
@@ -28,8 +28,8 @@ MCP server for the [GitCode](https://gitcode.com) API, enabling Claude and other
 ### Install
 
 ```bash
-git clone https://github.com/ZoroPoskai/gitcode-mcp-server.git
-cd gitcode-mcp-server
+git clone https://gitcode.com/hello_simida/gitcode-mcp.git
+cd gitcode-mcp
 python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
@@ -366,6 +366,10 @@ Full reference of all 152 tools organized by category.
 | `GITCODE_TOOLSETS` | No | `core` | Toolset level: `core`, `extended`, `all`, or comma-separated mix |
 
 You can also place these in a `.env` file in the project directory.
+
+## Acknowledgments
+
+This project is based on and references [gitcode-mcp-server](https://github.com/ZoroPoskai/gitcode-mcp-server.git) by ZoroPoskai.
 
 ## License
 
