@@ -1,6 +1,7 @@
 """GitCode MCP Server — exposes GitCode.com API as MCP tools."""
 import os
 from typing import Optional
+from urllib.parse import quote
 import aiohttp
 from dotenv import load_dotenv
 from mcp.server.fastmcp import FastMCP
@@ -405,7 +406,7 @@ async def gitcode_create_branch(
 @_tool
 async def gitcode_delete_branch(owner: str, repo: str, name: str) -> dict | list | str:
     """Delete a branch."""
-    return await _request("DELETE", f"/repos/{owner}/{repo}/branches/{name}")
+    return await _request("DELETE", f"/repos/{owner}/{repo}/branches/{quote(name, safe='')}")
 
 
 @_tool
