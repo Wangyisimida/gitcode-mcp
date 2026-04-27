@@ -367,6 +367,56 @@ Full reference of all 152 tools organized by category.
 
 You can also place these in a `.env` file in the project directory.
 
+## Skills
+
+This project includes a built-in skill for CANN (Ascend) community developers.
+
+### cann-community-helper
+
+A skill designed to assist CANN (昇腾/Ascend) open source community developers with GitCode workflow operations.
+
+**Installation:**
+
+Copy the skill to your project's `.claude/skills` directory:
+
+```bash
+mkdir -p .claude/skills
+cp -r skills/cann-community-helper .claude/skills/
+```
+
+**Features:**
+
+| Feature | Description |
+|---------|-------------|
+| **PR Creation** | Create PRs with proper templates, trigger `/compile` for CI |
+| **Code Review** | Review PR code, submit `/lgtm` comments |
+| **Auto Review** | Automated code review with ascendc-code-review integration |
+| **CodeCheck Fix** | Parse and auto-fix CodeCheck scanning issues |
+| **Bot Commands** | Trigger bot commands: `/compile`, `/lgtm`, `/approve`, `/check-pr`, `/merge`, `/kind`, `/priority`, `/sig`, `/assign` |
+| **Issue Creation** | Create issues with CANN community templates |
+| **PR Merge Troubleshooting** | Diagnose and resolve PR merge failures |
+
+**Trigger Phrases:**
+
+- PR 相关：`创建 PR` / `提 PR` / `合入 PR`
+- 检视相关：`检视` / `review` / `lgtm`
+- CodeCheck：`修复 codecheck` / `自动修复 codecheck`
+- Bot 命令：`/compile` / `/approve` / `/check-pr` / `/merge`
+- Issue：`创建 issue` / `关联 issue`
+
+**Key Principles:**
+
+1. **No auto-push** — All code changes require user confirmation before committing
+2. **Bot-driven workflow** — Labels and merges are managed by GitCode bot via comment commands
+3. **Template compliance** — Use CANN community PR/Issue templates
+
+**Scripts:**
+
+| Script | Purpose |
+|--------|---------|
+| `scripts/install-ascendc-code-review.sh` | Install ascendc-code-review skill from GitCode |
+| `scripts/pr-auto-review.sh` | Worktree management and Gist upload helpers |
+
 ## Acknowledgments
 
 This project is based on and references [gitcode-mcp-server](https://github.com/ZoroPoskai/gitcode-mcp-server.git) by ZoroPoskai.
