@@ -675,15 +675,7 @@ gitcode_create_issue(
   # 不要传递 labels 参数！
 )
 
-# 创建成功后，通过评论触发 Bot 添加标签
-gitcode_create_issue_comment(
-  owner="ascend",
-  repo="<repo-name>",
-  number=<返回的Issue编号>,
-  body="/kind requirement"
-)
-
-# 🔴 重要：将 Issue 分配给自己（默认流程）
+# 🔴 重要：创建成功后，将 Issue 分配给自己（默认流程）
 gitcode_create_issue_comment(
   owner="ascend",
   repo="<repo-name>",
