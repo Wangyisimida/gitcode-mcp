@@ -3,7 +3,7 @@
 > **LLM Install Prompt** — paste this into Claude Code, Gemini CLI, Codex, or OpenCode:
 >
 > ```
-> Clone https://gitcode.com/hello_simida/gitcode-mcp.git, create a Python venv inside it, pip install -r requirements.txt, then add it to my MCP config with command pointing to .venv/bin/python and args pointing to server.py. Set env GITCODE_TOKEN to <my-token> and GITCODE_TOOLSETS to core, then install the skill cann-community-helper for me.
+> Clone https://gitcode.com/hello_simida/gitcode-mcp.git, create a Python venv inside it, pip install -r requirements.txt, then add it to my MCP config with command pointing to .venv/bin/python and args pointing to server.py. Set env GITCODE_TOKEN to <my-token> and GITCODE_TOOLSETS to all, then install the skill cann-community-helper for me.
 > ```
 
 MCP server for the [GitCode](https://gitcode.com) API, enabling Claude and other AI assistants to interact with GitCode repositories, issues, pull requests, and more.
@@ -49,7 +49,7 @@ Add to your `~/.claude.json`:
       "args": ["/path/to/gitcode-mcp-server/server.py"],
       "env": {
         "GITCODE_TOKEN": "your-token-here",
-        "GITCODE_TOOLSETS": "core"
+        "GITCODE_TOOLSETS": "all"
       }
     }
   }
@@ -68,7 +68,7 @@ Add to your `claude_desktop_config.json`:
       "args": ["/path/to/gitcode-mcp-server/server.py"],
       "env": {
         "GITCODE_TOKEN": "your-token-here",
-        "GITCODE_TOOLSETS": "core"
+        "GITCODE_TOOLSETS": "all"
       }
     }
   }

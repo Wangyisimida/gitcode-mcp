@@ -386,6 +386,23 @@ gitcode_list_pull_comments(
 )
 ```
 
+**🔴 重要：工具集配置说明**
+
+获取评论的工具需要 `extended` 或 `all` 工具集：
+- 如果 `GITCODE_TOOLSETS=core`，`gitcode_list_pull_comments` 不可用
+- 推荐配置 `GITCODE_TOOLSETS=all` 或 `GITCODE_TOOLSETS=extended`
+- 或单独添加：`GITCODE_TOOLSETS=core,gitcode_list_pull_comments`
+
+**评论类型说明：**
+
+PR 有两种评论类型：
+| 工具 | 评论类型 | 说明 |
+|------|---------|------|
+| `gitcode_list_pull_comments` | 代码评审评论 | 行级评论，包含 `path`（文件路径）和 `position`（行号） |
+| `gitcode_list_issue_comments` | Issue 评论 | PR 整体评论，无文件位置信息 |
+
+**获取 CodeCheck 评论：** CodeCheck 扫描结果通过机器人评论发布，属于代码评审评论（`pull_comments`），使用 `gitcode_list_pull_comments` 获取。
+
 筛选逻辑：
 1. 找到包含 `openlibing.com/apps/entryCheckDashCode` 的评论
 2. 取**最新的**一条（流水线完成后旧评论无效）

@@ -2299,11 +2299,13 @@ TOOLSET_CORE = {
     "gitcode_get_issue",
     "gitcode_create_issue",
     "gitcode_create_issue_comment",
+    "gitcode_list_issue_comments",
     "gitcode_list_pulls",
     "gitcode_get_pull",
     "gitcode_create_pull",
     "gitcode_merge_pull",
     "gitcode_create_pull_comment",
+    "gitcode_list_pull_comments",
     "gitcode_list_pull_files",
     "gitcode_search_issues",
 }
