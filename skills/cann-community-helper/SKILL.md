@@ -281,25 +281,9 @@ git checkout pr-${PR_NUMBER}-head
 2. 汇总所有检视结果
 3. 计算风险等级分布（CRITICAL/HIGH/MEDIUM）
 
-**步骤 4：生成报告并上传 Gist**
+**步骤 4：生成报告并评论 PR**
 
-生成检视报告（Markdown 格式），上传到 GitCode Gist：
-
-```bash
-# 上传到 GitCode Gist（需要 GITCODE_TOKEN）
-curl -s -X POST "https://gitcode.com/api/v5/gists" \
-  -H "Authorization: Bearer ${GITCODE_TOKEN}" \
-  --data-urlencode "files[review-report.md][content]=${REPORT_CONTENT}" \
-  -d "description=PR #${PR_NUMBER} 代码检视报告"
-```
-
-返回 gist URL（如 `https://gitcode.com/snippets/xxx`）。
-
-**失败处理：** 若 Gist 上传失败，报告保存到本地 `.claude/reviews/pr-{PR号}.md`。
-
-**步骤 5：评论 PR**
-
-使用 GitCode MCP 在 PR 下评论检视摘要：
+生成检视报告（Markdown 格式），直接使用 GitCode MCP 在 PR 下评论：
 
 ```
 gitcode_create_pull_comment(
@@ -314,7 +298,12 @@ gitcode_create_pull_comment(
 - 检视文件数：X 个
 - 发现风险点：Y 个（CRITICAL: N, HIGH: M, MEDIUM: K）
 
-**详细报告：** [查看完整检视报告](https://gitcode.com/snippets/xxx)
+**详细问题列表：**
+
+| 文件 | 行号 | 风险等级 | 问题类型 | 描述 |
+|------|------|---------|---------|------|
+| file.cpp | 123 | HIGH | 内存安全 | xxx |
+| ... | ... | ... | ... | ... |
 
 ---
 **检视信息：**
@@ -326,7 +315,7 @@ gitcode_create_pull_comment(
 )
 ```
 
-**步骤 6：清理 worktree**
+**步骤 5：清理 worktree**
 
 ```bash
 # 切换回原分支目录
