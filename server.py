@@ -1103,16 +1103,40 @@ async def gitcode_update_pull(
     *,
     title: Optional[str] = None,
     body: Optional[str] = None,
-    state: Optional[str] = None,
+    state_event: Optional[str] = None,
     milestone: Optional[int] = None,
     labels: Optional[str] = None,
     assignees: Optional[list[str]] = None,
 ) -> dict | list | str:
-    """Update a pull request."""
+    """Update a pull request.
+
+    Args:
+        owner: Repository owner (username or organization)
+        repo: Repository name
+        number: Pull request number
+        title: New PR title (optional)
+        body: New PR description (optional)
+        state_event: State change action. Use 'close' to close PR,
+                     'reopen' to reopen a closed PR. (optional)
+        milestone: Milestone number (optional)
+        labels: Labels to add (optional, CAUTION: may cause 403)
+        assignees: List of usernames to assign (optional)
+
+    Returns:
+        Updated PR object on success, ErrorResponse on failure.
+
+    Example:
+        # Close a PR:
+        gitcode_update_pull(owner="user", repo="repo", number=1,
+                            state_event="close")
+        # Reopen a PR:
+        gitcode_update_pull(owner="user", repo="repo", number=1,
+                            state_event="reopen")
+    """
     json_body = {}
     if title is not None: json_body["title"] = title
     if body is not None: json_body["body"] = body
-    if state is not None: json_body["state"] = state
+    if state_event is not None: json_body["state_event"] = state_event
     if milestone is not None: json_body["milestone"] = milestone
     if labels is not None: json_body["labels"] = labels
     if assignees is not None: json_body["assignees"] = assignees
