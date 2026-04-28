@@ -60,7 +60,7 @@ pip install -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
 
 ### 配置 OpenCode
 
-添加到项目目录的 `.opencode.json` 或 `opencode.json`：
+添加到项目目录的 `.opencode.json` ：
 
 ```json
 {
