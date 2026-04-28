@@ -169,7 +169,12 @@ CANN 社区要求使用特定模板填写 PR 描述。创建 PR 时请使用以�
 - 不要以 `[WIP]` 开头，否则 PR 无法合入
 - 建议格式：`<type>(<scope>): <description>` 例如 `fix(operator): resolve memory leak in ...`
 
-**PR 描述中关联 Issue：** 使用 `Closes #ISSUE_NUMBER` 或 `Fixes #ISSUE_NUMBER` 语法自动关联 Issue。
+**PR 描述中关联 Issue：**
+- 使用 `Closes #ISSUE_NUMBER` 或 `Fixes #ISSUE_NUMBER` 语法自动关联 Issue
+- **⚠️ 重要：不要关联已关闭的 Issue**
+  - 关联前需检查 Issue 状态，使用 `gitcode_get_issue` 获取 Issue 详情
+  - 若 Issue 的 `state` 为 `closed`，不要在 PR 描述中关联该 Issue
+  - 关联已关闭的 Issue 会导致 PR 无法正常合入或产生不必要的关联关系
 
 ### 2. 检视代码 (Code Review)
 
@@ -585,6 +590,18 @@ CANN 社区的 Bot 通过 PR/Issue 下的评论命令驱动。**只需在 PR/Iss
 | `/label add <name>` | 添加指定标签 | PR/Issue | 所有人 |
 | `/label remove <name>` | 移除指定标签 | PR/Issue | 所有人 |
 
+**⚠️ 标签命令限制：**
+
+以下命令需要仓库存在对应标签才能生效，否则 Bot 会返回错误：
+
+| 命令 | 需要的标签 | 错误示例 |
+|------|-----------|---------|
+| `/kind bug` | `kind/bug` | "repository doesn't have the label(s) kind/bug" |
+| `/kind feature` | `kind/feature` | 同上 |
+| `/priority high` | `priority/high` | 同上 |
+
+**建议**：创建 Issue/PR 后，仅使用 `/assign` 命令分配负责人。分类和优先级标签由仓库管理员根据流程添加，开发者不要主动触发 `/kind`、`/priority` 等命令。
+
 **使用 GitCode MCP 评论命令：**
 
 ```
@@ -596,12 +613,13 @@ gitcode_create_pull_comment(
   body="/lgtm"              # 或 /approve, /compile 等
 )
 
-# 在 Issue 下评论触发命令
+# 在 Issue 下评论触发命令（仅使用安全命令）
 gitcode_create_issue_comment(
   owner="ascend",           # 或 "cann"
   repo="<repo-name>",
   number=<Issue编号>,
-  body="/kind bug"
+  body="/assign @<你的用户名>"   # 分配给自己
+  # ❌ 不要使用 /kind bug，仓库可能没有对应标签
 )
 ```
 
@@ -610,6 +628,43 @@ gitcode_create_issue_comment(
 **🔴 重要：使用 CANN 社区 Issue 模板**
 
 CANN 社区要求使用特定模板创建 Issue，请根据 Issue 类型选择对应模板：
+
+**🔴 关键校验：Issue 与 PR 类型匹配**
+
+创建 Issue 前，需确认 Issue 类型与相关 PR 的修改内容匹配：
+
+**校验维度：**
+
+| 维度 | 校验内容 | 不匹配示例 |
+|------|---------|-----------|
+| **类型匹配** | Issue 类型与 PR 类型一致 | Issue 是 Bug Report，PR 是 Refactor |
+| **目的匹配** | Issue 描述的问题与 PR 代码修改目的一致 | Issue 描述空指针问题，PR 代码修改是文件移动 |
+| **范围匹配** | PR 修改的文件覆盖 Issue 涉及的文件 | Issue 涉及 A 文件，PR 只修改了 B 文件 |
+
+**典型匹配场景：**
+
+| 场景 | Issue 类型 | PR 类型 | Issue 描述 | PR 代码修改 | 是否匹配 |
+|------|-----------|---------|-----------|------------|---------|
+| PR 引入 bug | `[Bug-Report]` | Bug Fix | 本次 PR 引入的空指针问题 | 添加判空检查 | ✅ 匹配 |
+| 发现历史问题 | `[Bug-Report]` | Refactor | 历史遗留的空指针问题 | 文件移动/重命名 | ❌ **不匹配** |
+| PR 实现功能 | `[Requirement]` | Feature | 需要支持新算子 | 添加新算子实现 | ✅ 匹配 |
+| PR 重构代码 | `[Requirement]` | Refactor | 需要整理目录结构 | 移动文件到新目录 | ✅ 匹配 |
+
+**不匹配的处理方式：**
+- **历史遗留问题**：不要关联到当前 PR，单独创建 Issue，注明"非本次 PR 引入"
+- **PR 类型标注**：在 Issue 描述中明确标注问题来源（本次 PR 引入 / 历史遗留）
+- **检视发现的问题**：如果检视 PR 发现的问题是历史遗留的，Issue 中应说明：
+  ```
+  **说明**：此问题在本次 PR 修改前即已存在，属于历史遗留问题，非本次 PR 引入。
+  **建议**：此 Issue 应单独处理，不纳入本次 PR 的修改范围。
+  ```
+
+**创建 Issue 前的检查清单：**
+
+1. ✅ 确认 Issue 类型与 PR 类型匹配
+2. ✅ 确认 Issue 描述的问题由本次 PR 代码修改解决（而非历史遗留）
+3. ✅ 确认 PR 修改的文件范围覆盖 Issue 涉及的文件
+4. ✅ 若不匹配，不要在 PR 描述中使用 `Closes #XXX` 关联该 Issue
 
 #### 需求建议模板
 
@@ -670,14 +725,22 @@ Existing Issues（存在的问题）
 
 #### API 创建示例
 
-**🔴 重要：不要在创建 Issue 时传递 labels 参数！**
+**🔴 重要：创建 Issue 时的标签注意事项**
 
-GitCode API 对 labels 参数有严格校验，传递不存在或无权限的标签会导致 **403 权限错误**。
+1. **不要传递 labels 参数** — GitCode API 对 labels 参数有严格校验，传递不存在或无权限的标签会导致 **403 权限错误**
+
+2. **不要评论 `/kind` 等标签命令** — 仓库可能没有对应的标签，Bot 会返回错误：
+   ```
+   Because of the repository doesn't have the label(s) kind/bug, it cannot be added.
+   ```
+   - `/kind bug` 需要仓库存在 `kind/bug` 标签
+   - `/priority high` 需要仓库存在 `priority/high` 标签
+   - **建议**：创建 Issue 后仅使用 `/assign` 命令，标签由仓库管理员处理
 
 **正确做法：**
 
 ```
-# ✅ 正确示例：创建时不传递 labels，创建后通过 Bot 命令添加标签
+# ✅ 正确示例：创建时不传递 labels，创建后仅分配给自己
 gitcode_create_issue(
   owner="ascend",           # 或 "cann"
   repo="<repo-name>",
@@ -693,12 +756,13 @@ gitcode_create_issue(
   # 不要传递 labels 参数！
 )
 
-# 🔴 重要：创建成功后，将 Issue 分配给自己（默认流程）
+# 🔴 创建成功后，仅使用 /assign 分配给自己（安全命令）
 gitcode_create_issue_comment(
   owner="ascend",
   repo="<repo-name>",
   number=<返回的Issue编号>,
   body="/assign @<你的用户名>"
+  # ❌ 不要使用 /kind bug，仓库可能没有 kind/bug 标签
 )
 ```
 
