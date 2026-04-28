@@ -58,6 +58,25 @@ pip install -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
 }
 ```
 
+### 配置 OpenCode
+
+添加到项目目录的 `.opencode.json` 或 `opencode.json`：
+
+```json
+{
+  "mcpServers": {
+    "gitcode": {
+      "command": "/path/to/gitcode-mcp-server/.venv/bin/python",
+      "args": ["/path/to/gitcode-mcp-server/server.py"],
+      "env": {
+        "GITCODE_TOKEN": "your-token-here",
+        "GITCODE_TOOLSETS": "all"
+      }
+    }
+  }
+}
+```
+
 ## 工具集说明
 
 | 等级 | 工具数 | 约 Tokens | 说明 |
