@@ -1,6 +1,7 @@
 """GitCode MCP Server — exposes GitCode.com API as MCP tools."""
 import os
-from typing import Optional
+import asyncio
+from typing import Optional, TypedDict
 from urllib.parse import quote
 import aiohttp
 from dotenv import load_dotenv
@@ -12,10 +13,33 @@ mcp = FastMCP("gitcode", dependencies=["aiohttp", "python-dotenv"])
 
 _ALL_TOOLS: dict = {}
 
+# Global session for connection pooling
+_SESSION: Optional[aiohttp.ClientSession] = None
+
+
+class ErrorResponse(TypedDict):
+    """Structured error response for better AI understanding."""
+    error: bool
+    status: int
+    message: str
+    path: str
+    method: str
+
 
 def _tool(func):
     _ALL_TOOLS[func.__name__] = func
     return func
+
+
+async def _get_session() -> aiohttp.ClientSession:
+    """Get or create a shared ClientSession with connection pooling."""
+    global _SESSION
+    if _SESSION is None or _SESSION.closed:
+        _SESSION = aiohttp.ClientSession(
+            timeout=aiohttp.ClientTimeout(total=30),
+            connector=aiohttp.TCPConnector(limit=10, limit_per_host=5)
+        )
+    return _SESSION
 
 
 async def _request(
@@ -23,22 +47,57 @@ async def _request(
     path: str,
     params: Optional[dict] = None,
     json_body: Optional[dict | list] = None,
-) -> dict | list | str:
-    """Authenticated request to GitCode API."""
+    retries: int = 3,
+) -> dict | list | ErrorResponse:
+    """Authenticated request to GitCode API with retry mechanism.
+
+    Args:
+        method: HTTP method (GET, POST, PUT, DELETE, PATCH)
+        path: API path (auto-prefixes with /api/v5 if needed)
+        params: Query parameters
+        json_body: Request body for POST/PUT/PATCH
+        retries: Number of retries for transient errors (default 3)
+
+    Returns:
+        dict/list on success, ErrorResponse on failure
+    """
     if path.startswith("/api/"):
         url = f"https://api.gitcode.com{path}"
     else:
         url = f"https://api.gitcode.com/api/v5{path}"
     headers = {"Authorization": f"Bearer {TOKEN}", "Content-Type": "application/json"}
-    async with aiohttp.ClientSession() as session:
-        async with session.request(
-            method, url, headers=headers, params=params or {}, json=json_body
-        ) as resp:
-            if resp.status >= 400:
-                return f"Error {resp.status}: {await resp.text()}"
-            if "json" in (resp.content_type or ""):
-                return await resp.json()
-            return await resp.text()
+
+    session = await _get_session()
+
+    for attempt in range(retries):
+        try:
+            async with session.request(
+                method, url, headers=headers, params=params or {}, json=json_body
+            ) as resp:
+                if resp.status >= 400:
+                    # Return structured error for AI to understand
+                    return ErrorResponse(
+                        error=True,
+                        status=resp.status,
+                        message=await resp.text(),
+                        path=path,
+                        method=method
+                    )
+                if "json" in (resp.content_type or ""):
+                    return await resp.json()
+                return {"content": await resp.text()}
+        except aiohttp.ClientError as e:
+            # Retry on transient network errors
+            if attempt < retries - 1:
+                await asyncio.sleep(1 + attempt)  # Exponential backoff: 1s, 2s, 3s
+                continue
+            return ErrorResponse(
+                error=True,
+                status=0,
+                message=f"Network error after {retries} retries: {str(e)}",
+                path=path,
+                method=method
+            )
 
 
 async def _paginated_request(
@@ -48,8 +107,20 @@ async def _paginated_request(
     json_body: Optional[dict | list] = None,
     default_pages: int = 5,
     per_page: int = 20,
-) -> dict | list | str:
-    """Authenticated paginated request to GitCode API. Fetches multiple pages by default."""
+) -> dict | ErrorResponse:
+    """Authenticated paginated request to GitCode API. Fetches multiple pages by default.
+
+    Args:
+        method: HTTP method (GET, POST, PUT, DELETE, PATCH)
+        path: API path (auto-prefixes with /api/v5 if needed)
+        params: Query parameters
+        json_body: Request body for POST/PUT/PATCH
+        default_pages: Number of pages to fetch (default 5)
+        per_page: Items per page (default 20)
+
+    Returns:
+        {"result": [...]} on success, ErrorResponse on failure
+    """
     if path.startswith("/api/"):
         url = f"https://api.gitcode.com{path}"
     else:
@@ -60,28 +131,44 @@ async def _paginated_request(
     base_params = params.copy() if params else {}
     base_params["per_page"] = per_page
 
-    async with aiohttp.ClientSession() as session:
-        for page in range(1, default_pages + 1):
-            page_params = base_params.copy()
-            page_params["page"] = page
+    session = await _get_session()
 
+    for page in range(1, default_pages + 1):
+        page_params = base_params.copy()
+        page_params["page"] = page
+
+        try:
             async with session.request(
                 method, url, headers=headers, params=page_params, json=json_body
             ) as resp:
                 if resp.status >= 400:
-                    return f"Error {resp.status}: {await resp.text()}"
+                    return ErrorResponse(
+                        error=True,
+                        status=resp.status,
+                        message=await resp.text(),
+                        path=path,
+                        method=method
+                    )
                 if "json" in (resp.content_type or ""):
                     result = await resp.json()
                 else:
-                    result = await resp.text()
+                    result = {"content": await resp.text()}
+        except aiohttp.ClientError as e:
+            return ErrorResponse(
+                error=True,
+                status=0,
+                message=f"Network error: {str(e)}",
+                path=path,
+                method=method
+            )
 
-            # Stop if no more results or result is not a list
-            if not isinstance(result, list) or len(result) == 0:
-                break
+        # Stop if no more results or result is not a list
+        if not isinstance(result, list) or len(result) == 0:
+            break
 
-            all_results.extend(result)
+        all_results.extend(result)
 
-        return {"result": all_results} if all_results else {"result": []}
+    return {"result": all_results} if all_results else {"result": []}
 
 
 # ── Repositories ──
@@ -405,7 +492,25 @@ async def gitcode_create_branch(
 
 @_tool
 async def gitcode_delete_branch(owner: str, repo: str, name: str) -> dict | list | str:
-    """Delete a branch."""
+    """Delete a branch.
+
+    Note: Branch name is automatically URL-encoded to handle special
+    characters like '/' in branch names (e.g. 'feature/my-feature').
+    You can pass the raw branch name directly.
+
+    Args:
+        owner: Repository owner (username or organization)
+        repo: Repository name
+        name: Branch name to delete (auto-encoded)
+
+    Returns:
+        Empty response on success (204), ErrorResponse on failure.
+        status=404 if branch not found.
+        status=403 if branch is protected.
+
+    Example:
+        gitcode_delete_branch(owner="user", repo="repo", name="feature/test")
+    """
     return await _request("DELETE", f"/repos/{owner}/{repo}/branches/{quote(name, safe='')}")
 
 
@@ -636,7 +741,33 @@ async def gitcode_create_issue(
     milestone: Optional[int] = None,
     labels: Optional[str] = None,
 ) -> dict | list | str:
-    """Create a new issue."""
+    """Create a new issue.
+
+    WARNING: Do NOT pass 'labels' parameter if you don't have permission
+    to add labels. Passing invalid labels causes HTTP 403 Forbidden error.
+    Instead, create the issue first, then add labels via bot commands
+    or gitcode_add_issue_labels tool.
+
+    Args:
+        owner: Repository owner (username or organization)
+        repo: Repository name
+        title: Issue title
+        body: Issue description (optional)
+        assignee: Username to assign (optional)
+        milestone: Milestone number (optional)
+        labels: Labels to add (CAUTION: may cause 403 error)
+
+    Returns:
+        Issue object with id, number, html_url on success.
+        ErrorResponse with status=403 if labels invalid.
+
+    Example:
+        # Safe approach - create without labels:
+        gitcode_create_issue(owner="user", repo="repo", title="Bug report")
+        # Then add labels separately:
+        gitcode_add_issue_labels(owner="user", repo="repo", number=1,
+                                 labels=["bug", "priority-high"])
+    """
     json_body: dict = {"repo": repo, "title": title}
     if body is not None: json_body["body"] = body
     if assignee is not None: json_body["assignee"] = assignee
@@ -930,7 +1061,32 @@ async def gitcode_create_pull(
     labels: Optional[str] = None,
     assignees: Optional[list[str]] = None,
 ) -> dict | list | str:
-    """Create a pull request."""
+    """Create a pull request.
+
+    Args:
+        owner: Repository owner (username or organization)
+        repo: Repository name
+        title: PR title (avoid [WIP] prefix - it blocks merge)
+        head: Source branch. Format: "branch-name" for same repo,
+              or "username:branch-name" for cross-repo/fork PRs
+        base: Target branch (usually 'master' or 'main')
+        body: PR description (optional but recommended)
+        milestone: Milestone number (optional)
+        labels: Labels to add (optional, may cause 403 if invalid)
+        assignees: List of usernames to assign (optional)
+
+    Returns:
+        PR object with id, number, html_url on success.
+        ErrorResponse with status=403 if labels invalid.
+
+    Example:
+        # Same repo PR:
+        gitcode_create_pull(owner="user", repo="repo", title="Fix bug",
+                            head="feature-branch", base="master")
+        # Fork PR:
+        gitcode_create_pull(owner="org", repo="repo", title="Fix",
+                            head="user:feature-branch", base="master")
+    """
     json_body: dict = {"title": title, "head": head, "base": base}
     if body is not None: json_body["body"] = body
     if milestone is not None: json_body["milestone"] = milestone
