@@ -6,8 +6,8 @@
 > 克隆 https://gitcode.com/hello_simida/gitcode-mcp.git 并安装gitcode-mcp,使用参数GITCODE_TOKEN=<my-token>，GITCODE_TOOLSETS=all，并安装技能：gitcode-mcp/skills/cann-community-helper
 > ```
 
-GitCode API 的 MCP 服务器，让 Claude 和其他 AI 助手能够与 GitCode 仓库、Issue、Pull Request 等进行交互。
-cann-community-helper 技能让AI 助手知道如何使用MCP 服务，并提供常用工作流。
+- GitCode API 的 MCP 服务器，让 Claude 和其他 AI 助手能够与 GitCode 仓库、Issue、Pull Request 等进行交互。
+- cann-community-helper 技能让AI助手知道如何使用MCP服务，并提供常用CANN社区工作流。
 
 ## 功能特性
 
@@ -141,14 +141,9 @@ cp -r skills/cann-community-helper .claude/skills/
 
 **脚本：**
 
-| 脚本 | 用途 |
-|------|------|
-| `scripts/install-ascendc-code-review.sh` | 从 GitCode 安装 ascendc-code-review 技能 |
-| `scripts/pr-auto-review.sh` | Worktree 管理和 Gist 上传辅助 |
-
 ## 致谢
 
-本项目基于并参考了 ZoroPoskai 的 [gitcode-mcp-server](https://github.com/ZoroPoskai/gitcode-mcp-server.git)。
+本项目参考了 ZoroPoskai 的 [gitcode-mcp-server](https://github.com/ZoroPoskai/gitcode-mcp-server.git)。
 
 ## 许可证
 
