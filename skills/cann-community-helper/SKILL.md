@@ -109,13 +109,20 @@ gitcode_create_pull(
 
 **PR 创建后的关键步骤：**
 
-**🔴 重要：触发 CI 编译**
+**🔴 重要：触发 CI 编译（需用户确认）**
 在 CANN 社区仓库中，**必须通过在 PR 下添加 `/compile` 评论来触发 CI 编译流水线**。这是唯一触发编译的方式！
+
+**⚠️ 用户确认流程：**
+创建 PR 后，**不要自动触发编译**，需要：
+1. **告知用户 PR 创建成功** — 提供 PR 编号和链接
+2. **询问用户是否触发编译** — "是否触发 `/compile` 编译流水线？"
+3. **等待用户确认** — 用户明确同意后（说"触发"、"编译"、"确认"）才执行
+4. **触发编译** — 使用 GitCode MCP 评论 `/compile`
 
 **使用 GitCode MCP 触发编译：**
 
 ```
-# 创建 PR 后立即触发编译（使用 MCP 工具）
+# 用户确认后，使用 MCP 工具评论触发编译
 gitcode_create_pull_comment(
   owner="ascend",           # 或 "cann"
   repo="<repo-name>",
@@ -310,6 +317,11 @@ gitcode_create_pull_comment(
 **详细报告：** [查看完整检视报告](https://gitcode.com/snippets/xxx)
 
 ---
+**检视信息：**
+- Agent: Claude Code CLI
+- Model: {当前使用的大模型名称}
+- Skill: ascendc-code-review
+
 💡 此报告由 ascendc-code-review skill 自动生成，仅供参考。"
 )
 ```
@@ -707,10 +719,11 @@ gitcode_create_issue_comment(
 **步骤：**
 1. 确认本地分支已推送到 fork
 2. 调用 `gitcode_create_pull` 创建 PR
-3. 调用 `gitcode_create_pull_comment` 评论 `/compile` 触发编译
+3. **询问用户是否触发编译** — 等待用户确认
+4. 用户确认后，调用 `gitcode_create_pull_comment` 评论 `/compile` 触发编译
 
 ```
-# MCP 工具调用示例
+# MCP 工具调用示例 - 创建 PR
 gitcode_create_pull(
   owner="ascend",           # 或 "cann"
   repo="<repo-name>",
@@ -720,7 +733,10 @@ gitcode_create_pull(
   base="master"
 )
 
-# 触发编译
+# ⚠️ 停止！告知用户 PR 创建成功，询问是否触发编译
+# 等待用户确认（说"触发"、"编译"、"确认"）后才执行：
+
+# 触发编译（用户确认后）
 gitcode_create_pull_comment(
   owner="ascend",
   repo="<repo-name>",
