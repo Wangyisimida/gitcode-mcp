@@ -26,13 +26,14 @@ MCP server for the [GitCode](https://gitcode.com) API, enabling Claude and other
 - GitCode personal access token ([get one here](https://gitcode.com/setting/token-classic))
 
 ### Install
+**🚀 国内用户加速**：使用清华镜像可大幅提升安装速度
 
 ```bash
 git clone https://gitcode.com/hello_simida/gitcode-mcp.git
 cd gitcode-mcp
 python -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
 ```
 
 ### Configure Claude Code
