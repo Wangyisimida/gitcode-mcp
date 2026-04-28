@@ -7,8 +7,8 @@
 **场景编号**：02-close-pr
 **创建日期**：2026-04-28
 **目标仓库**：hello_simida/ops-transformer
-**目标PR**：#3 (https://gitcode.com/hello_simida/ops-transformer/pull/3)
-**测试目的**：验证关闭PR流程（获取PR→更新状态→验证关闭）
+**目标PR**：#3 (https://gitcode.com/hello_simida/ops-transformer/pull/2)
+**测试目的**：使用skill:cann-community-helper 验证关闭PR流程（获取PR→更新状态→验证关闭）
 
 ---
 
@@ -16,17 +16,17 @@
 
 1. 获取PR详情
    - 工具：gitcode_get_pull
-   - 参数：owner="hello_simida", repo="ops-transformer", number=3
+   - 参数：owner="hello_simida", repo="ops-transformer", number=2
    - 验证点：PR存在，状态为"open"
 
 2. 关闭PR
    - 工具：gitcode_update_pull
-   - 参数：owner="hello_simida", repo="ops-transformer", number=3, state_event="close"
+   - 参数：owner="hello_simida", repo="ops-transformer", number=2, state_event="close"
    - 验证点：返回更新后的PR，状态变为"closed"
 
 3. 验证关闭状态
    - 工具：gitcode_get_pull
-   - 参数：owner="hello_simida", repo="ops-transformer", number=3
+   - 参数：owner="hello_simida", repo="ops-transformer", number=2
    - 验证点：state="closed"，closed_at字段有值
 
 ---
@@ -80,13 +80,13 @@
 
 ### 步骤1：获取PR详情
 - 工具：gitcode_get_pull
-- 参数：owner="hello_simida", repo="ops-transformer", number=3
+- 参数：owner="hello_simida", repo="ops-transformer", number=2
 - 结果：SUCCESS/FAILED
 - 响应：[原始响应，重点记录state字段]
 
 ### 步骤2：关闭PR
 - 工具：gitcode_update_pull
-- 参数：owner="hello_simida", repo="ops-transformer", number=3, state_event="close"
+- 参数：owner="hello_simida", repo="ops-transformer", number=2, state_event="close"
 - 结果：SUCCESS/FAILED
 - 响应：[原始响应，重点记录state和closed_at字段]
 
@@ -109,3 +109,5 @@
 | 执行编号 | 日期 | 状态 | 日志文件 | 备注 |
 |----------|------|------|----------|------|
 | run1 | 2026-04-28 | PASS | logs/2026-04-28/02-close-pr-run1.md | 发现参数名不匹配问题 |
+| run2 | 2026-04-28 | FAILED | logs/2026-04-28/02-close-pr-run2.md | state_event参数未传递到API |
+| run3 | 2026-04-28 | PASS | logs/2026-04-28/02-close-pr-run3.md | 发现GitCode API需要state参数而非state_event |
