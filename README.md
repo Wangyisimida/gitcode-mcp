@@ -3,7 +3,7 @@
 > **LLM 安装提示** — 粘贴到 Claude Code、Gemini CLI、Codex 或 OpenCode：
 >
 > ```
-> 克隆 https://gitcode.com/hello_simida/gitcode-mcp.git 并安装gitcode-mcp,使用参数GITCODE_TOKEN=<my-token>，GITCODE_TOOLSETS=all，并安装技能：gitcode-mcp/skills/cann-community-helper
+> 克隆 https://gitcode.com/hello_simida/gitcode-mcp.git 并根据项目README.md文档安装gitcode-mcp,使用参数GITCODE_TOKEN=<my-token>，GITCODE_TOOLSETS=all，并安装技能：gitcode-mcp/skills/cann-community-helper
 > ```
 
 - GitCode API 的 MCP 服务器，让 Claude 和其他 AI 助手能够与 GitCode 仓库、Issue、Pull Request 等进行交互。
@@ -20,6 +20,7 @@
 - 异步 HTTP 连接池
 
 ## 功能概览
+
 - 📦仓库管理-查看仓库、读取文件、创建分支、搜索仓库
 - 🐛Issue管理-查看/创建Issue、添加标签、搜索Issue、关联Issue
 - 🔀PullRequest流程-查看/创建/评论/合入PR
@@ -90,20 +91,20 @@ pip install -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
 
 ## 工具集说明
 
-| 等级 | 工具数 | 约 Tokens | 说明 |
-|------|-------|---------|------|
-| `core` | 22 | ~2K | 仓库、文件、分支、提交、Issue、PR、搜索 |
-| `extended` | 106 | ~10K | + 标签、里程碑、Tag、Release、Webhook、组织、成员 |
-| `all` | 152 | ~15K | + 企业、保护分支/Tag、PR 评审者/测试者 |
+| 等级         | 工具数 | 约 Tokens | 说明                                              |
+| ------------ | ------ | --------- | ------------------------------------------------- |
+| `core`     | 22     | ~2K       | 仓库、文件、分支、提交、Issue、PR、搜索           |
+| `extended` | 106    | ~10K      | + 标签、里程碑、Tag、Release、Webhook、组织、成员 |
+| `all`      | 152    | ~15K      | + 企业、保护分支/Tag、PR 评审者/测试者            |
 
 **👉 完整工具文档请见 [doc/tools-reference.md](doc/tools-reference.md)**
 
 ## 环境变量
 
-| 变量 | 必需 | 默认值 | 说明 |
-|------|------|-------|------|
-| `GITCODE_TOKEN` | 是 | — | GitCode 个人访问令牌 |
-| `GITCODE_TOOLSETS` | 否 | `all` | 工具集等级：`core`、`extended`、`all` 或逗号分隔组合 |
+| 变量                 | 必需 | 默认值  | 说明                                                       |
+| -------------------- | ---- | ------- | ---------------------------------------------------------- |
+| `GITCODE_TOKEN`    | 是   | —      | GitCode 个人访问令牌                                       |
+| `GITCODE_TOOLSETS` | 否   | `all` | 工具集等级：`core`、`extended`、`all` 或逗号分隔组合 |
 
 也可以在项目目录下创建 `.env` 文件配置这些变量。
 
@@ -126,15 +127,15 @@ cp -r skills/cann-community-helper .claude/skills/
 
 **功能列表：**
 
-| 功能 | 说明 |
-|------|------|
-| **创建 PR** | 使用模板创建 PR，触发 `/compile` 进行 CI 编译 |
-| **代码检视** | 检视 PR 代码，提交 `/lgtm` 评论 |
-| **自动检视** | 集成 ascendc-code-review 进行自动化代码检视 |
-| **CodeCheck 修复** | 解析并自动修复 CodeCheck 扫描问题 |
-| **Bot 命令** | 触发机器人命令：`/compile`、`/lgtm`、`/approve`、`/check-pr`、`/merge`、`/kind`、`/priority`、`/sig`、`/assign` |
-| **创建 Issue** | 使用 CANN 社区模板创建 Issue |
-| **PR 合入排查** | 诊断并解决 PR 合入失败问题 |
+| 功能                     | 说明                                                                                                                              |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
+| **创建 PR**        | 使用模板创建 PR，触发 `/compile` 进行 CI 编译                                                                                   |
+| **代码检视**       | 检视 PR 代码，提交 `/lgtm` 评论                                                                                                 |
+| **自动检视**       | 集成 ascendc-code-review 进行自动化代码检视                                                                                       |
+| **CodeCheck 修复** | 解析并自动修复 CodeCheck 扫描问题                                                                                                 |
+| **Bot 命令**       | 触发机器人命令：`/compile`、`/lgtm`、`/approve`、`/check-pr`、`/merge`、`/kind`、`/priority`、`/sig`、`/assign` |
+| **创建 Issue**     | 使用 CANN 社区模板创建 Issue                                                                                                      |
+| **PR 合入排查**    | 诊断并解决 PR 合入失败问题                                                                                                        |
 
 **触发短语：**
 
