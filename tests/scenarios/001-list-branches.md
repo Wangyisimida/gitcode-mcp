@@ -100,4 +100,4 @@
 
 | 执行编号 | 日期 | 状态 | 日志文件 |
 |----------|------|------|----------|
-| run1 | {YYYY-MM-DD} | {PASS/FAIL} | logs/{date}/001-list-branches-run1.md |
+| run1 | 2026-04-29 | PASS | logs/2026-04-29/001-list-branches-run1.md |
