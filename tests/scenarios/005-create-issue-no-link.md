@@ -171,4 +171,6 @@ common 目录下 tiling_base 相关文件需要整理重构，合入 op_host 目
 
 | 执行编号 | 日期 | 状态 | 日志文件 |
 |----------|------|------|----------|
-| run1 | {待执行} | {待测试} | logs/{date}/005-create-issue-no-link-run1.md |
+| run1 | 2026-04-29 | PASS ✅ | logs/2026-04-29/005-create-issue-no-link-run1.md |
+
+**测试结果**：Issue #2176 创建成功，PR #4769 未关联新 Issue（符合预期）。
