@@ -1,4 +1,4 @@
-# GitCode MCP Server
+# GitCode MCP Server & cann-community-helper Skill
 
 > **LLM 安装提示** — 粘贴到 Claude Code、Gemini CLI、Codex 或 OpenCode：
 >
@@ -18,6 +18,17 @@
   - `all`（152 个工具，约 15K tokens）— 所有可用接口
 - Bearer Token 认证
 - 异步 HTTP 连接池
+
+## 功能概览
+-📦仓库管理-查看仓库、读取文件、创建分支、搜索仓库
+-🐛Issue管理-查看/创建Issue、添加标签、搜索Issue、关联Issue
+-🔀PullRequest流程-查看/创建/评论/合入PR
+-🤖CANN社区Bot命令-/compile、/lgtm、/approve等常用命令
+-🤖联动ascendc-code-review技能进行代码review，并发布检视结果到PR评论
+-🔧CodeCheck自动修复-解析和修复CodeCheck问题
+-📊组织与成员-查看组织信息、成员和仓库
+-🏷️标签与里程碑-管理标签和里程碑
+-🎯实际工作流示例-两个完整的场景演示（Bug修复提交PR、CodeReview流程）
 
 ## 快速开始
 
