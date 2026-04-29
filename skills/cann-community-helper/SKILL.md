@@ -290,6 +290,10 @@ git checkout pr-${PR_NUMBER}-head
 
 生成检视报告（Markdown 格式），直接使用 GitCode MCP 在 PR 下评论：
 
+**获取当前模型名称：**
+- 通过环境变量 `$ANTHROPIC_MODEL` 获取（如 `DeepSeek-V3.2`、`claude-sonnet-4-6` 等）
+- 若环境变量为空，使用默认值 "Unknown"
+
 ```
 gitcode_create_pull_comment(
   owner="<仓库owner>",
@@ -313,7 +317,7 @@ gitcode_create_pull_comment(
 ---
 **检视信息：**
 - Agent: Claude Code CLI
-- Model: {当前使用的大模型名称}
+- Model: {从 $ANTHROPIC_MODEL 环境变量获取，若为空则填 "Unknown"}
 - Skill: ascendc-code-review
 
 💡 此报告由 ascendc-code-review skill 自动生成，仅供参考。"
