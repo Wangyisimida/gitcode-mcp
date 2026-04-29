@@ -42,6 +42,13 @@
 
 ## 执行Prompt（供subagent使用）
 
+**重要：subagent 必须首先激活 `cann-community-helper` 技能！**
+
+该技能提供了 GitCode MCP 工具的正确使用方式和 CANN 社区工作流规范。激活后可确保：
+- 工具调用符合 CANN 社区约定
+- PR/Issue 操作遵循正确流程
+- Bot 命令触发方式正确
+
 ```
 执行测试场景：{场景名称}
 
@@ -50,6 +57,7 @@
 执行环境：
 - GITCODE_TOKEN已配置
 - GITCODE_TOOLSETS=all
+- 已激活技能：cann-community-helper
 
 执行步骤：
 1. 使用{工具1}... {详细参数}
